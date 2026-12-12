@@ -59,13 +59,24 @@ namespace ADE.ESS.SEPA.Client.Services
                 // Try to load from session first
                 if (await LoadStateFromSessionAsync())
                 {
+                    // Identity and permissions ALWAYS come from the auth cookie/claims, never from
+                    // browser storage. Browser storage only carries the selected entity context.
+                    // Rebuilding the user first also ensures ValidateEntityAccessAsync (called by
+                    // InitializeEdOrgAsync below) has permissions to check against.
+                    await InitializeUserAsync();
+
                     // Update EntityId if different
                     if (_currentState.EdOrg.EntityId != entityId)
                     {
                         await InitializeEdOrgAsync(entityId);
                     }
 
-                    _logger.LogInformation("App state loaded from session");
+                    _currentState.IsInitialized = true;
+                    _currentState.LastUpdated = DateTime.UtcNow;
+
+                    StateChanged?.Invoke(_currentState);
+
+                    _logger.LogInformation("App state loaded from session; user rebuilt from claims");
                     return;
                 }
 
@@ -93,7 +104,15 @@ namespace ADE.ESS.SEPA.Client.Services
             if (_currentState.EdOrg.EntityId > 0)
             {
                 await InitializeAppStateAsync(_currentState.EdOrg.EntityId);
+                return;
             }
+
+            // The state store is scoped per circuit, so the in-memory EntityId is always 0
+            // immediately after a full page load. Callers that need state built from scratch must
+            // use InitializeAppStateAsync with a resolved EntityId instead of this method.
+            _logger.LogWarning(
+                "RefreshStateAsync called with no in-memory EntityId; nothing to refresh. " +
+                "Call InitializeAppStateAsync with a resolved EntityId instead.");
         }
         #endregion
 

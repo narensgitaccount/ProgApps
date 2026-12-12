@@ -44,7 +44,11 @@ public sealed partial class AppStateProvider : IDisposable
                 return;
             }
 
-            await InitializeStateAsync(resolution);
+            // Always initialise from the resolved EntityId, whatever its source. The resolver reads
+            // browser storage, while RefreshStateAsync checks in-memory (per-circuit) state: routing
+            // EntityResolutionSource.ExistingState to the refresh path made it a no-op on every page
+            // load and rendered a fully "ready" app with no user or entity state at all.
+            await AppState.InitializeAppStateAsync(resolution.EntityId);
 
             _isReady = true;
             Logger.LogInformation("AppStateProvider initialization completed for EntityId: {EntityId}", entityId);
@@ -58,11 +62,6 @@ public sealed partial class AppStateProvider : IDisposable
             await ShowErrorAsync(ex, "AppStateProvider initialization", "An unexpected error occurred during initialization. Please try again.");
         }
     }
-
-    private Task InitializeStateAsync(EntityResolution resolution) =>
-        resolution.Source == EntityResolutionSource.ExistingState
-            ? AppState.RefreshStateAsync()
-            : AppState.InitializeAppStateAsync(resolution.EntityId);
 
     private void RedirectToAdeConnect()
     {
