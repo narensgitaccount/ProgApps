@@ -20,11 +20,11 @@ var useFakeAuth = builder.Configuration.GetValue<bool>(AdeConnectAuthExtensions.
 
 var conString = builder.Configuration.GetConnectionString("ESSPrivateEDPEntities");
 var sqlConnectionConfiguration = new SqlConnectionConfiguration(value: conString ?? string.Empty);
-builder.Services.AddDbContext<EssSepaDbContext>(options =>
-{
+void ConfigureDb(DbContextOptionsBuilder options) =>
     options.UseSqlServer(conString, o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
 
-}, ServiceLifetime.Transient);
+builder.Services.AddDbContext<EssSepaDbContext>(ConfigureDb, ServiceLifetime.Transient, ServiceLifetime.Singleton);
+builder.Services.AddDbContextFactory<EssSepaDbContext>(ConfigureDb);
 
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
