@@ -18,7 +18,7 @@ namespace ADE.ESS.SEPA.Client.Services
         private readonly ILogger<AppStateService> _logger;
         private readonly ProtectedLocalStorage _protectedLocalStorage;
 
-        private AppStateStore _currentState;
+        private readonly AppStateStore _currentState;
         private const string StateStorageKey = AppStorageKeys.State;
         private const string EntityIdStorageKey = AppStorageKeys.EntityId;
         private const string EntityNameStorageKey = AppStorageKeys.EntityName;
@@ -384,7 +384,7 @@ namespace ADE.ESS.SEPA.Client.Services
 
                 if (stateResult.Success && stateResult.Value != null && stateResult.Value.IsInitialized)
                 {
-                    _currentState = stateResult.Value;
+                    _currentState.CopyFrom(stateResult.Value);
                     _logger.LogDebug("App state loaded from protected storage");
                     return true;
                 }
@@ -400,7 +400,7 @@ namespace ADE.ESS.SEPA.Client.Services
 
         public async Task ClearAllStateAsync()
         {
-            _currentState = new AppStateStore();
+            _currentState.CopyFrom(new AppStateStore());
 
             try
             {

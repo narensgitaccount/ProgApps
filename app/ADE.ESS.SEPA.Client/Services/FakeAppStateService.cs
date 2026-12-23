@@ -7,7 +7,7 @@ namespace ADE.ESS.SEPA.Client.Services
     public class FakeAppStateService : IAppStateService
     {
         private readonly ILogger<FakeAppStateService> _logger;
-        private AppStateStore _currentState;
+        private readonly AppStateStore _currentState;
 
         public AppStateStore CurrentState => _currentState;
         public bool IsInitialized => _currentState.IsInitialized;
@@ -132,7 +132,7 @@ namespace ADE.ESS.SEPA.Client.Services
 
         public void ClearAllState()
         {
-            _currentState = new AppStateStore();
+            _currentState.CopyFrom(new AppStateStore());
             StateChanged?.Invoke(_currentState);
         }
 

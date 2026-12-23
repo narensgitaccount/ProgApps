@@ -21,6 +21,18 @@ namespace ADE.ESS.SEPA.Application.Models
 
         public ExitingStudentListState? ExitingStudentListSnapshot { get; set; }
 
+        public void CopyFrom(AppStateStore source)
+        {
+            User = source.User;
+            EdOrg = source.EdOrg;
+            IsInitialized = source.IsInitialized;
+            LastUpdated = source.LastUpdated;
+            ImpersonatedPeaId = source.ImpersonatedPeaId;
+            ImpersonatedSchoolId = source.ImpersonatedSchoolId;
+            ImpersonationReturnUrl = source.ImpersonationReturnUrl;
+            ExitingStudentListSnapshot = source.ExitingStudentListSnapshot;
+        }
+
         /// <summary>
         /// Gets the access level based on user permissions and entity type.
         /// Mirrors AccesLevel from the older codebase's Custom.cs.
